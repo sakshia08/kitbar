@@ -17,7 +17,7 @@ public sealed class PanelSettings
     /// <summary>Things you adjust often come first.</summary>
     public static readonly string[] DefaultOrder =
     [
-        "mixer", "soundOutputSwitcher", "micMute", "displays", "keepAwake", "monitorCPU", "monitorMemory", "monitorGPU",
+        "island", "islandTimer", "mixer", "soundOutputSwitcher", "micMute", "displays", "keepAwake", "monitorCPU", "monitorMemory", "monitorGPU",
         "monitorNetwork", "monitorDisk", "monitorPower", "connectedDevices", "quickToggles", "commandBar", "clipboardHistory",
         "screenshot", "screenOCR", "colorPicker", "screenRecorder", "cameraPreview", "quickPanel", "radialMenu", "shelf", "mediaTools",
         "scratchpad", "textSnippets", "audioPriority", "killProcess", "portManager",

@@ -35,6 +35,8 @@ Inspired by the macOS app [Vorssaint](https://github.com/vorssaint/vorssaint-uti
 | Radial menu (wheel of actions; optional mouse-button hold) | Ctrl+Alt+Win+Space |
 | Shelf (park files/text/links; shake while dragging) | Ctrl+Alt+Win+F |
 | Media tools: compress video, video → GIF, convert/resize/watermark images, extract text | panel |
+| **Dynamic Island**: pill at the top of the screen with now playing (cover, seek, controls) that opens into tabs | Ctrl+Alt+Win+O |
+| Island extensions: timer/stopwatch/focus, calendar (iCal links), downloads, Bluetooth battery alerts, AI agents (Claude Code / Codex usage), watch an area of any window, lyrics (opt-in lrclib.net), gestures, music bars, companion | Features page |
 
 Every shortcut can be changed in Settings. The roadmap is in [docs/PLAN.md](docs/PLAN.md).
 

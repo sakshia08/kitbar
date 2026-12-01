@@ -64,6 +64,21 @@ public static class Diagnostics
             var text = Features.Capture.TextRecognizer.DecodeBarcode(Features.Capture.DemoImage.Qr("https://example.com/kitbar"));
             return text == "https://example.com/kitbar" ? "round-trip OK" : throw new InvalidOperationException($"decoded '{text}'");
         });
+        Check("default shortcuts are unique", () =>
+        {
+            var all = new List<(string Owner, string Combo)>();
+            foreach (var t in typeof(Diagnostics).Assembly.GetTypes().Where(t => t.Name.EndsWith("Settings") && t.IsClass && !t.IsAbstract && t.GetConstructor(Type.EmptyTypes) is not null))
+            {
+                object? o;
+                try { o = Activator.CreateInstance(t); } catch { continue; }
+                foreach (var p in t.GetProperties().Where(p => p.PropertyType == typeof(string) && p.Name.Contains("Shortcut")))
+                    if (p.GetValue(o) is string c && c.Length > 0) all.Add((t.Name, c));
+            }
+            foreach (var (k, v) in Features.Windows.WindowLayoutModule.DefaultShortcuts) if (v.Length > 0) all.Add(("Window layout " + k, v));
+            var dupes = all.GroupBy(x => x.Combo, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).ToList();
+            return dupes.Count == 0 ? $"{all.Count} shortcuts, no clashes"
+                : throw new InvalidOperationException(string.Join("; ", dupes.Select(g => g.Key + ": " + string.Join(", ", g.Select(x => x.Owner)))));
+        });
         Log.Info($"[diagnose] finished with {failures} failure(s)");
         return failures;
     }

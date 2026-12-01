@@ -63,9 +63,9 @@ public abstract class FeatureModule<TSettings>(FeatureContext ctx, string id) : 
     public void Start()
     {
         if (IsRunning) return;
+        IsRunning = true; // already true inside OnStart, so work it kicks off isn't treated as "stopped"
         try { OnStart(); }
-        catch { Release(); throw; }
-        IsRunning = true;
+        catch { IsRunning = false; Release(); throw; }
     }
 
     public void Stop()
