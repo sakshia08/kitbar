@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kitbar.Core/Kitbar.Core.csproj" />
+    <Project Path="src/Kitbar.App/Kitbar.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kitbar.Tests/Kitbar.Tests.csproj" />
+  </Folder>
+</Solution>
