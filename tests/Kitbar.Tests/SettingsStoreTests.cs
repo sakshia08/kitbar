@@ -70,6 +70,22 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void New_default_features_install_once_but_removed_ones_stay_removed()
+    {
+        // A settings file from v0.1: no "seen" list, user had removed scratchpad.
+        File.WriteAllText(SettingsPath, """{ "installed": ["keepAwake"], "sections": {} }""");
+        var s = new SettingsStore(SettingsPath);
+        Assert.True(s.IsInstalled("keepAwake"));
+        Assert.False(s.IsInstalled("scratchpad"));   // existed in v0.1 and was removed: respected
+        Assert.True(s.IsInstalled("commandBar"));    // new since v0.1 and on by default: added
+        Assert.False(s.IsInstalled("smoothScroll")); // new but off by default
+
+        s.SetInstalled("commandBar", false);
+        s.Save();
+        Assert.False(new SettingsStore(SettingsPath).IsInstalled("commandBar")); // not re-added once seen
+    }
+
+    [Fact]
     public void Portable_marker_puts_settings_next_to_exe()
     {
         File.WriteAllText(Path.Combine(_dir, "portable.txt"), "");

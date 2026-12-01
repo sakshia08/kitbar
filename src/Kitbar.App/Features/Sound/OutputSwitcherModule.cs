@@ -15,7 +15,7 @@ public sealed class OutputSwitcherSettings
     public List<string> SkippedIds { get; set; } = [];
 }
 
-public sealed class OutputSwitcherModule(FeatureContext ctx) : FeatureModule<OutputSwitcherSettings>(ctx, "soundOutputSwitcher")
+public sealed class OutputSwitcherModule(FeatureContext ctx) : FeatureModule<OutputSwitcherSettings>(ctx, "soundOutputSwitcher"), ICommandProvider
 {
     protected override void OnStart() => Hotkey(Settings.Shortcut, Cycle);
 
@@ -34,6 +34,9 @@ public sealed class OutputSwitcherModule(FeatureContext ctx) : FeatureModule<Out
         Osd.Show("🔊 " + device.Name);
         NotifyUpdated();
     }
+
+    public IEnumerable<CommandItem> Commands() =>
+        AudioDevices.List(DataFlow.Render).Select(d => new CommandItem($"Play sound through {d.Name}", "Output switcher", _ => Use(d)));
 
     public override FrameworkElement CreateTile()
     {

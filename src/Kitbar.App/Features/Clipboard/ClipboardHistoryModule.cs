@@ -23,7 +23,7 @@ public sealed class ClipboardHistorySettings
     public bool PasteOnSelect { get; set; } = true;
 }
 
-public sealed class ClipboardHistoryModule(FeatureContext ctx) : FeatureModule<ClipboardHistorySettings>(ctx, "clipboardHistory")
+public sealed class ClipboardHistoryModule(FeatureContext ctx) : FeatureModule<ClipboardHistorySettings>(ctx, "clipboardHistory"), ICommandProvider
 {
     private ClipboardHistoryModel _model = new(200);
     private ClipboardHistoryWindow? _window;
@@ -154,6 +154,17 @@ public sealed class ClipboardHistoryModule(FeatureContext ctx) : FeatureModule<C
         await Task.Delay(60);
         await InputSender.WaitForModifiersReleasedAsync();
         InputSender.Chord(InputSender.VK_CONTROL, 0x56);
+    }
+
+    public IEnumerable<CommandItem> Commands() =>
+        _model.Items.Take(50).Select(e => new CommandItem(
+            e.Kind switch { ClipKind.Image => "Image: " + Path.GetFileName(e.Text), ClipKind.Files => "Files: " + string.Join(", ", e.Text.Split('\n').Select(Path.GetFileName)), _ => OneLine(e.Text) },
+            "Paste from clipboard history", target => _ = UseAsync(e, target, paste: true), "Clipboard", -5));
+
+    private static string OneLine(string text)
+    {
+        var t = text.Replace("\r", " ").Replace("\n", " ").Trim();
+        return t.Length > 90 ? t[..90] + "…" : t;
     }
 
     public override FrameworkElement CreateTile()

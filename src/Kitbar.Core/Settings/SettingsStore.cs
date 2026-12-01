@@ -20,6 +20,14 @@ public sealed class SettingsStore
     private readonly Dictionary<string, object> _cache = new();
     private JsonObject _sections = new();
     private HashSet<string> _installed = new();
+    private HashSet<string> _seen = new();
+
+    /// <summary>Features that existed in 0.1, before the "seen" list was written.</summary>
+    private static readonly string[] FirstReleaseFeatures =
+    [
+        "keepAwake", "urlCleaner", "pastePlain", "clipboardHistory", "textSnippets", "quitProtection", "micMute",
+        "soundOutputSwitcher", "quickToggles", "scratchpad", "killProcess", "portManager",
+    ];
 
     public string FilePath { get; }
 
@@ -74,6 +82,7 @@ public sealed class SettingsStore
             var root = new JsonObject
             {
                 ["installed"] = new JsonArray(_installed.Order().Select(i => (JsonNode)JsonValue.Create(i)!).ToArray()),
+                ["seen"] = new JsonArray(_seen.Order().Select(i => (JsonNode)JsonValue.Create(i)!).ToArray()),
                 ["sections"] = _sections.DeepClone(),
             };
             return root.ToJsonString(Json);
@@ -106,8 +115,25 @@ public sealed class SettingsStore
     {
         _cache.Clear();
         _sections = root["sections"] as JsonObject is { } s ? (JsonObject)s.DeepClone() : new JsonObject();
-        _installed = root["installed"] is JsonArray arr
-            ? arr.Select(n => n?.GetValue<string>()).OfType<string>().ToHashSet()
-            : FeatureCatalog.All.Where(f => f.Available && f.InstalledByDefault).Select(f => f.Id).ToHashSet();
+        static HashSet<string> Strings(JsonNode? n) =>
+            n is JsonArray a ? a.Select(x => x?.GetValue<string>()).OfType<string>().ToHashSet() : [];
+
+        var available = FeatureCatalog.All.Where(f => f.Available).ToList();
+        if (root["installed"] is JsonArray)
+        {
+            _installed = Strings(root["installed"]);
+            _seen = root["seen"] is JsonArray ? Strings(root["seen"]) : [.. FirstReleaseFeatures, .. _installed];
+        }
+        else
+        {
+            _installed = [];
+            _seen = [];
+        }
+        // Features added in an update arrive installed (if on by default) exactly once; removals are respected after that.
+        foreach (var f in available.Where(f => !_seen.Contains(f.Id)))
+        {
+            if (f.InstalledByDefault) _installed.Add(f.Id);
+            _seen.Add(f.Id);
+        }
     }
 }

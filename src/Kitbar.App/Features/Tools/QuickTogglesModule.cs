@@ -10,11 +10,23 @@ namespace Kitbar.App.Features.Tools;
 
 public sealed class QuickTogglesSettings { }
 
-public sealed class QuickTogglesModule(FeatureContext ctx) : FeatureModule<QuickTogglesSettings>(ctx, "quickToggles")
+public sealed class QuickTogglesModule(FeatureContext ctx) : FeatureModule<QuickTogglesSettings>(ctx, "quickToggles"), ICommandProvider
 {
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
     protected override void OnStart() { }
+
+    public IEnumerable<CommandItem> Commands() =>
+    [
+        new("Toggle dark mode", "Quick toggles", _ => Run(ToggleDarkMode)),
+        new("Show or hide desktop icons", "Quick toggles", _ => Run(ToggleDesktopIcons)),
+        new("Empty Recycle Bin", "Quick toggles", _ => Run(EmptyRecycleBin)),
+        new("Turn screen off", "Quick toggles", _ => Native.PostMessageW(Native.HWND_BROADCAST, Native.WM_SYSCOMMAND, new IntPtr(Native.SC_MONITORPOWER), new IntPtr(2))),
+        new("Lock PC", "Quick toggles", _ => Native.LockWorkStation()),
+        new("Sleep", "Quick toggles", _ => System.Windows.Forms.Application.SetSuspendState(System.Windows.Forms.PowerState.Suspend, false, false)),
+        new("Restart Explorer", "Quick toggles", t => Run(() => _ = RestartExplorerAsync())),
+        new("Toggle pointer precision (mouse acceleration)", "Quick toggles", _ => Run(TogglePointerPrecision)),
+    ];
 
     public override FrameworkElement CreateTile() => Ui.Wrap(
         Ui.Button("Dark / light", () => Run(ToggleDarkMode)),
@@ -23,7 +35,20 @@ public sealed class QuickTogglesModule(FeatureContext ctx) : FeatureModule<Quick
         Ui.Button("Screen off", () => Native.PostMessageW(Native.HWND_BROADCAST, Native.WM_SYSCOMMAND, new IntPtr(Native.SC_MONITORPOWER), new IntPtr(2))),
         Ui.Button("Lock", () => Native.LockWorkStation()),
         Ui.Button("Sleep", () => System.Windows.Forms.Application.SetSuspendState(System.Windows.Forms.PowerState.Suspend, false, false)),
-        Ui.Button("Restart Explorer", () => Run(() => _ = RestartExplorerAsync())));
+        Ui.Button("Restart Explorer", () => Run(() => _ = RestartExplorerAsync())),
+        Ui.Button("Mouse acceleration", () => Run(TogglePointerPrecision)));
+
+    /// <summary>Windows' "Enhance pointer precision" = mouse acceleration.</summary>
+    private static void TogglePointerPrecision()
+    {
+        var values = new int[3];
+        Native.SystemParametersInfo(Native.SPI_GETMOUSE, 0, values, 0);
+        bool on = values[2] != 0;
+        values[2] = on ? 0 : 1;
+        if (!on) { values[0] = 6; values[1] = 10; } // Windows defaults
+        Native.SystemParametersInfo(Native.SPI_SETMOUSE, 0, values, Native.SPIF_UPDATEINIFILE | Native.SPIF_SENDCHANGE);
+        Osd.Show(on ? "🖱 Mouse acceleration off" : "🖱 Mouse acceleration on");
+    }
 
     private static void ToggleDarkMode()
     {

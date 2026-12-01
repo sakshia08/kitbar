@@ -21,7 +21,7 @@ public sealed class TextSnippetsSettings
 }
 
 /// <summary>Type a trigger anywhere and it is replaced by its text. Variables: {date} {time} {clipboard}.</summary>
-public sealed class TextSnippetsModule(FeatureContext ctx) : FeatureModule<TextSnippetsSettings>(ctx, "textSnippets")
+public sealed class TextSnippetsModule(FeatureContext ctx) : FeatureModule<TextSnippetsSettings>(ctx, "textSnippets"), ICommandProvider
 {
     private const string ClipToken = "\u0001clip\u0001";
     private static readonly HashSet<uint> ResetKeys =
@@ -30,15 +30,28 @@ public sealed class TextSnippetsModule(FeatureContext ctx) : FeatureModule<TextS
     ];
 
     private readonly SnippetEngine _engine = new(() => ClipToken, () => DateTime.Now);
+    private readonly object _gate = new();
     private IntPtr _lastWindow;
 
     protected override void OnStart()
     {
-        _engine.SetSnippets(Settings.Snippets);
+        SetSnippets();
         Track(Ctx.Keyboard.Subscribe(OnKey));
     }
 
+    private void SetSnippets()
+    {
+        var copy = Settings.Snippets.ToList();
+        lock (_gate) _engine.SetSnippets(copy);
+    }
+
+    // Runs on the hook thread.
     private bool OnKey(KeyEvent e)
+    {
+        lock (_gate) return OnKeyLocked(e);
+    }
+
+    private bool OnKeyLocked(KeyEvent e)
     {
         if (!e.IsDown || e.IsInjected) return false;
         var fg = Native.GetForegroundWindow();
@@ -66,8 +79,22 @@ public sealed class TextSnippetsModule(FeatureContext ctx) : FeatureModule<TextS
     {
         Settings.Snippets = Settings.Snippets.Where(s => !string.IsNullOrWhiteSpace(s.Trigger)).ToList();
         SaveSettings();
-        _engine.SetSnippets(Settings.Snippets);
+        SetSnippets();
         NotifyUpdated();
+    }
+
+    public IEnumerable<CommandItem> Commands() =>
+        Settings.Snippets.Select(s => new CommandItem($"Snippet {s.Trigger}", s.Expansion.Length > 80 ? s.Expansion[..80] + "…" : s.Expansion,
+            target => _ = InsertAsync(target, s.Expansion), "Snippet"));
+
+    private static async Task InsertAsync(IntPtr target, string expansion)
+    {
+        var text = expansion.Replace("{date}", DateTime.Now.ToString("yyyy-MM-dd")).Replace("{time}", DateTime.Now.ToString("HH:mm"));
+        if (text.Contains("{clipboard}"))
+            text = text.Replace("{clipboard}", ClipboardMonitor.Retry(() => WpfClipboard.ContainsText() ? WpfClipboard.GetText() : "") ?? "");
+        if (target != IntPtr.Zero) Native.SetForegroundWindow(target);
+        await Task.Delay(80);
+        InputSender.Text(text);
     }
 
     public override FrameworkElement CreateTile()
@@ -106,7 +133,7 @@ public sealed class TextSnippetsModule(FeatureContext ctx) : FeatureModule<TextS
             if (index >= Settings.Snippets.Count) return;
             Settings.Snippets[index] = new Snippet(trigger.Text.Trim(), text.Text);
             SaveSettings();
-            _engine.SetSnippets(Settings.Snippets);
+            SetSnippets();
             NotifyUpdated();
         }
         trigger.LostFocus += (_, _) => Commit();

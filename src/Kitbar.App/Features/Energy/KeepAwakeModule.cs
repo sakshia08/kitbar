@@ -15,7 +15,7 @@ public sealed class KeepAwakeSettings
     public string Shortcut { get; set; } = "Ctrl+Alt+A";
 }
 
-public sealed class KeepAwakeModule(FeatureContext ctx) : FeatureModule<KeepAwakeSettings>(ctx, "keepAwake")
+public sealed class KeepAwakeModule(FeatureContext ctx) : FeatureModule<KeepAwakeSettings>(ctx, "keepAwake"), ICommandProvider
 {
     private static readonly int[] Durations = [0, 15, 30, 60, 120, 240, 480];
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(15) };
@@ -61,6 +61,13 @@ public sealed class KeepAwakeModule(FeatureContext ctx) : FeatureModule<KeepAwak
         : "On until you turn it off";
 
     private static string DurationLabel(int m) => m == 0 ? "Until I turn it off" : m < 60 ? $"{m} minutes" : $"{m / 60} hour{(m >= 120 ? "s" : "")}";
+
+    public IEnumerable<CommandItem> Commands()
+    {
+        yield return _active
+            ? new CommandItem("Keep awake: turn off", Status(), _ => SetActive(false, 0))
+            : new CommandItem("Keep awake: turn on", DurationLabel(Settings.LastMinutes), _ => SetActive(true, Settings.LastMinutes));
+    }
 
     public override FrameworkElement CreateTile()
     {

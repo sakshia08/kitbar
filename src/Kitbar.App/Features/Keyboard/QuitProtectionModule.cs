@@ -24,8 +24,8 @@ public sealed class QuitProtectionModule(FeatureContext ctx) : FeatureModule<Qui
     private const uint VK_F4 = 0x73, VK_Q = 0x51, MaskKey = 0xE8; // 0xE8 is unassigned: used to stop a lone Alt from opening menus
 
     private readonly DispatcherTimer _timer = new();
-    private uint? _heldKey;   // the key currently being held for confirmation
-    private bool _fired;
+    private volatile int _heldKey;   // the key currently held for confirmation (0 = none); written on the hook thread
+    private bool _fired;              // UI thread only
     private IntPtr _target;
 
     protected override void OnStart()
@@ -35,15 +35,16 @@ public sealed class QuitProtectionModule(FeatureContext ctx) : FeatureModule<Qui
         Track(Ctx.Keyboard.Subscribe(OnKey));
     }
 
-    protected override void OnStop() { _timer.Stop(); _heldKey = null; }
+    protected override void OnStop() { _timer.Stop(); _heldKey = 0; }
 
+    // Runs on the hook thread: decide quickly, hand timers and UI to the dispatcher.
     private bool OnKey(KeyEvent e)
     {
         if (e.IsInjected) return false;
 
-        if (_heldKey == e.VirtualKey)
+        if (_heldKey == (int)e.VirtualKey)
         {
-            if (!e.IsDown) { _timer.Stop(); _heldKey = null; _fired = false; }
+            if (!e.IsDown) { _heldKey = 0; Ctx.Dispatcher.BeginInvoke(() => { _timer.Stop(); _fired = false; }); }
             return true; // swallow repeats and the release
         }
         if (!e.IsDown) return false;
@@ -54,22 +55,29 @@ public sealed class QuitProtectionModule(FeatureContext ctx) : FeatureModule<Qui
         if (!altF4 && !ctrlQ) return false;
         if (IsExcluded()) return false;
 
-        _heldKey = e.VirtualKey;
-        _fired = false;
-        _target = Native.GetForegroundWindow();
-        if (altF4) Ctx.Dispatcher.BeginInvoke(() => InputSender.Chord((ushort)MaskKey));
-        _timer.Interval = TimeSpan.FromMilliseconds(Math.Clamp(Settings.HoldMilliseconds, 200, 3000));
-        _timer.Start();
-        Osd.Show(altF4 ? "Keep holding Alt+F4 to close" : "Keep holding Ctrl+Q to quit", Settings.HoldMilliseconds / 1000.0 + 0.4);
+        _heldKey = (int)e.VirtualKey;
+        var target = Native.GetForegroundWindow();
+        int hold = Math.Clamp(Settings.HoldMilliseconds, 200, 3000);
+        Ctx.Dispatcher.BeginInvoke(() =>
+        {
+            _fired = false;
+            _target = target;
+            if (altF4) InputSender.Chord((ushort)MaskKey);
+            _timer.Interval = TimeSpan.FromMilliseconds(hold);
+            _timer.Stop();
+            _timer.Start();
+            Osd.Show(altF4 ? "Keep holding Alt+F4 to close" : "Keep holding Ctrl+Q to quit", hold / 1000.0 + 0.4);
+        });
         return true;
     }
 
     private void OnHoldComplete(object? sender, EventArgs e)
     {
         _timer.Stop();
-        if (_heldKey is not uint key || _fired) return;
+        int key = _heldKey;
+        if (key == 0 || _fired) return;
         _fired = true;
-        if (key == VK_F4)
+        if (key == (int)VK_F4)
         {
             Native.PostMessageW(_target, Native.WM_SYSCOMMAND, new IntPtr(Native.SC_CLOSE), IntPtr.Zero);
         }

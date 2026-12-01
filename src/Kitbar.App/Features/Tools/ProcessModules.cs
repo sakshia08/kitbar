@@ -12,10 +12,15 @@ public sealed class KillProcessSettings
     public string Shortcut { get; set; } = "";
 }
 
-public sealed class KillProcessModule(FeatureContext ctx) : FeatureModule<KillProcessSettings>(ctx, "killProcess")
+public sealed class KillProcessModule(FeatureContext ctx) : FeatureModule<KillProcessSettings>(ctx, "killProcess"), ICommandProvider
 {
     protected override void OnStart() => Hotkey(Settings.Shortcut, () => ProcessWindow.Open(ports: false));
     protected override void OnStop() => ProcessWindow.CloseIfOpen();
+
+    public IEnumerable<CommandItem> Commands()
+    {
+        yield return new CommandItem("Kill process…", "Find a running app and end it", _ => ProcessWindow.Open(ports: false));
+    }
 
     public override FrameworkElement CreateTile()
     {
@@ -34,10 +39,15 @@ public sealed class KillProcessModule(FeatureContext ctx) : FeatureModule<KillPr
 
 public sealed class PortManagerSettings { }
 
-public sealed class PortManagerModule(FeatureContext ctx) : FeatureModule<PortManagerSettings>(ctx, "portManager")
+public sealed class PortManagerModule(FeatureContext ctx) : FeatureModule<PortManagerSettings>(ctx, "portManager"), ICommandProvider
 {
     protected override void OnStart() { }
     protected override void OnStop() => ProcessWindow.CloseIfOpen();
+
+    public IEnumerable<CommandItem> Commands()
+    {
+        yield return new CommandItem("Ports in use…", "See which app listens on which port", _ => ProcessWindow.Open(ports: true, ""));
+    }
 
     public override FrameworkElement CreateTile()
     {

@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using Kitbar.App.Features.Clipboard;
+using Kitbar.App.Features.CommandBar;
+using Kitbar.App.Features.Display;
 using Kitbar.App.Features.Energy;
 using Kitbar.App.Features.Keyboard;
+using Kitbar.App.Features.Monitor;
+using Kitbar.App.Features.Mouse;
+using Kitbar.App.Features.Windows;
 using Kitbar.App.Features.Sound;
 using Kitbar.App.Features.Tools;
 using Kitbar.App.Hosting;
@@ -14,7 +19,16 @@ public static class ModuleRegistry
     public static IReadOnlyDictionary<string, Func<FeatureContext, IFeatureModule>> Factories { get; } =
         new Dictionary<string, Func<FeatureContext, IFeatureModule>>
         {
+            ["commandBar"] = c => new CommandBarModule(c),
+            ["windowLayout"] = c => new WindowLayoutModule(c),
+            ["scrollHorizontal"] = c => new ScrollHorizontalModule(c), // before smooth scrolling: first handler wins
+            ["smoothScroll"] = c => new SmoothScrollModule(c),
+            ["mouseButtonShortcuts"] = c => new MouseButtonsModule(c),
+            ["focusFollowsMouse"] = c => new FocusFollowsMouseModule(c),
+            ["mixer"] = c => new VolumeMixerModule(c),
+            ["audioPriority"] = c => new DevicePriorityModule(c),
             ["keepAwake"] = c => new KeepAwakeModule(c),
+            ["displays"] = c => new DisplaysModule(c),
             ["urlCleaner"] = c => new UrlCleanerModule(c),
             ["pastePlain"] = c => new PastePlainModule(c),
             ["clipboardHistory"] = c => new ClipboardHistoryModule(c),
@@ -26,5 +40,12 @@ public static class ModuleRegistry
             ["scratchpad"] = c => new ScratchpadModule(c),
             ["killProcess"] = c => new KillProcessModule(c),
             ["portManager"] = c => new PortManagerModule(c),
+            ["monitorCPU"] = c => new MonitorModule(c, "monitorCPU", () => new CpuSource()),
+            ["monitorGPU"] = c => new MonitorModule(c, "monitorGPU", () => new GpuSource()),
+            ["monitorMemory"] = c => new MonitorModule(c, "monitorMemory", () => new MemorySource()),
+            ["monitorNetwork"] = c => new MonitorModule(c, "monitorNetwork", () => new NetworkSource()),
+            ["monitorDisk"] = c => new MonitorModule(c, "monitorDisk", () => new DiskSource()),
+            ["monitorPower"] = c => new MonitorModule(c, "monitorPower", () => new PowerSource()),
+            ["connectedDevices"] = c => new MonitorModule(c, "connectedDevices", () => new ConnectedDevicesSource()),
         };
 }

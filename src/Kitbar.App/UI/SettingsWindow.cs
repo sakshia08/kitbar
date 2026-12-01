@@ -182,11 +182,55 @@ public sealed class SettingsWindow : Window
         return Ui.Stack(
             Ui.Heading("General"),
             Ui.Card(startup, "Startup"),
+            Ui.Card(PanelEditor(), "Tray panel (show, hide and order cards)"),
             dataCard,
             Ui.Card(Ui.Stack(
                 Ui.Label($"{AppInfo.Name} {AppInfo.Version}"),
                 Ui.Muted("Free and open source under GPL-3.0-or-later. A Windows take on the ideas of the macOS app Vorssaint; not affiliated with it."),
                 Ui.Muted("Local-first: no account, no telemetry.")), "About"));
+    }
+
+    private FrameworkElement PanelEditor()
+    {
+        var list = new StackPanel();
+        void Fill()
+        {
+            list.Children.Clear();
+            var layout = _settings.Section<PanelSettings>(PanelSettings.Key);
+            var ids = layout.Sort(_host.Running.Select(m => m.Id)).ToList();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                var id = ids[i];
+                int index = i;
+                var show = new CheckBox { IsChecked = !layout.Hidden.Contains(id), Content = FeatureCatalog.Find(id)?.Name ?? id, VerticalAlignment = VerticalAlignment.Center };
+                show.Checked += (_, _) => { layout.Hidden.Remove(id); Saved(); };
+                show.Unchecked += (_, _) => { if (!layout.Hidden.Contains(id)) layout.Hidden.Add(id); Saved(); };
+                void Move(int delta)
+                {
+                    int t = index + delta;
+                    if (t < 0 || t >= ids.Count) return;
+                    (ids[index], ids[t]) = (ids[t], ids[index]);
+                    layout.Order = ids.ToList();
+                    Saved();
+                    Fill();
+                }
+                var buttons = Ui.Horizontal(Ui.Button("↑", () => Move(-1)), Ui.Button("↓", () => Move(+1)));
+                var row = new DockPanel();
+                DockPanel.SetDock(buttons, Dock.Right);
+                row.Children.Add(buttons);
+                row.Children.Add(show);
+                list.Children.Add(row);
+            }
+        }
+        Fill();
+        return Ui.Stack(Ui.Muted("Hiding a card keeps the feature running; it just isn't shown in the panel."), Ui.Spacer(6), list,
+            Ui.Button("Reset to default", () => { var l = _settings.Section<PanelSettings>(PanelSettings.Key); l.Order = []; l.Hidden = [.. PanelSettings.DefaultHidden]; Saved(); Fill(); }));
+    }
+
+    private void Saved()
+    {
+        _settings.Save();
+        ((App)Application.Current).PanelChanged();
     }
 
     private void Export()

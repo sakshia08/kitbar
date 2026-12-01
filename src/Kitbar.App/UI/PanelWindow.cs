@@ -19,9 +19,12 @@ public sealed class PanelWindow : Window
     private bool _dirty = true;
     private DateTime _hiddenAt;
 
-    public PanelWindow(FeatureHost host, Action openSettings)
+    private readonly Kitbar.Core.Settings.SettingsStore _settings;
+
+    public PanelWindow(FeatureHost host, Kitbar.Core.Settings.SettingsStore settings, Action openSettings)
     {
         _host = host;
+        _settings = settings;
         _openSettings = openSettings;
         Title = AppInfo.Name;
         Width = 380;
@@ -50,7 +53,7 @@ public sealed class PanelWindow : Window
         Content = root;
 
         host.Changed += () => _dirty = true;
-        Deactivated += (_, _) => { Hide(); _hiddenAt = DateTime.UtcNow; };
+        Deactivated += (_, _) => { Hide(); _hiddenAt = DateTime.UtcNow; Services.MemoryTrim.Soon(); };
         SourceInitialized += (_, _) => RoundCorners();
         SizeChanged += (_, _) => Position();
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Hide(); };
@@ -66,12 +69,17 @@ public sealed class PanelWindow : Window
         Activate();
     }
 
+    public void MarkDirty() => _dirty = true;
+
     private void Rebuild()
     {
         _dirty = false;
         _cards.Children.Clear();
-        foreach (var module in _host.Running)
+        var layout = _settings.Section<PanelSettings>(PanelSettings.Key);
+        var running = _host.Running.ToDictionary(m => m.Id);
+        foreach (var id in layout.Sort(running.Keys).Where(id => !layout.Hidden.Contains(id)))
         {
+            var module = running[id];
             FrameworkElement? tile;
             try { tile = module.CreateTile(); }
             catch (Exception ex) { Services.Log.Error($"Tile {module.Id} failed", ex); continue; }

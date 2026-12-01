@@ -31,15 +31,14 @@ public static class FeatureCatalog
     [
         // Windows
         new("switcher", FeatureGroup.WindowsDock, "App switcher", "Searchable switcher for apps and windows"),
-        new("windowLayout", FeatureGroup.WindowsDock, "Window layout", "Snap cycling, Alt+drag move/resize, restore positions"),
+        new("windowLayout", FeatureGroup.WindowsDock, "Window layout", "Snap shortcuts that cycle ½ ⅓ ⅔ (Ctrl+Alt+Win+arrows), optional Alt+drag move/resize", Now),
         new("alwaysOnTop", FeatureGroup.WindowsDock, "Always on top", "Pin any window above the others"),
 
         // Mouse & keyboard
-        new("scrollHorizontal", FeatureGroup.MouseKeyboard, "Sideways scroll", "Hold a key to scroll horizontally with the wheel"),
-        new("focusFollowsMouse", FeatureGroup.MouseKeyboard, "Focus follows mouse", "Focus the window under the pointer after a pause"),
-        new("smoothScroll", FeatureGroup.MouseKeyboard, "Smooth scrolling", "Animated, gliding mouse wheel scrolling"),
-        new("linearScroll", FeatureGroup.MouseKeyboard, "Linear scrolling", "Every wheel notch scrolls the same distance"),
-        new("mouseButtonShortcuts", FeatureGroup.MouseKeyboard, "Mouse button shortcuts", "Extra mouse buttons press key combos"),
+        new("scrollHorizontal", FeatureGroup.MouseKeyboard, "Sideways scroll", "Hold a key to scroll horizontally with the wheel", Now, InstalledByDefault: false),
+        new("focusFollowsMouse", FeatureGroup.MouseKeyboard, "Focus follows mouse", "Focus the window under the pointer after a pause", Now, InstalledByDefault: false),
+        new("smoothScroll", FeatureGroup.MouseKeyboard, "Smooth scrolling", "Animated, gliding mouse wheel scrolling", Now, InstalledByDefault: false),
+        new("mouseButtonShortcuts", FeatureGroup.MouseKeyboard, "Mouse button shortcuts", "Extra mouse buttons press key combos", Now, InstalledByDefault: false),
         new("textSnippets", FeatureGroup.MouseKeyboard, "Text snippets", "Short triggers expand into full text", Now),
         new("quitProtection", FeatureGroup.MouseKeyboard, "Quit protection", "Hold Alt+F4 to close, so stray presses do nothing", Now, InstalledByDefault: false),
 
@@ -50,14 +49,14 @@ public static class FeatureCatalog
         new("shelf", FeatureGroup.ClipboardFiles, "Shelf", "Park files, text and links, drop them later"),
 
         // Sound
-        new("mixer", FeatureGroup.Sound, "Volume mixer", "Per-app volume with pinning and ordering"),
+        new("mixer", FeatureGroup.Sound, "Volume mixer", "Per-app volume with pinning and ordering", Now),
         new("soundOutputSwitcher", FeatureGroup.Sound, "Output switcher", "Cycle speakers/headphones (Ctrl+Alt+O)", Now),
-        new("audioPriority", FeatureGroup.Sound, "Device priority", "Always use your preferred audio devices"),
+        new("audioPriority", FeatureGroup.Sound, "Device priority", "Always use your preferred audio devices", Now, InstalledByDefault: false),
         new("micMute", FeatureGroup.Sound, "Mute microphone", "Mute every mic from anywhere (Ctrl+Alt+M)", Now),
 
         // Energy & display
         new("keepAwake", FeatureGroup.EnergyDisplay, "Keep awake", "Stop the PC from sleeping, on demand or on a timer", Now),
-        new("displays", FeatureGroup.EnergyDisplay, "Displays", "Brightness for every monitor, external ones too"),
+        new("displays", FeatureGroup.EnergyDisplay, "Displays", "Brightness for every monitor, external ones too (Ctrl+Alt+PgUp/PgDn)", Now),
         new("bluetoothSleep", FeatureGroup.EnergyDisplay, "Bluetooth on sleep", "Bluetooth off during sleep, back on wake"),
 
         // Tools
@@ -76,7 +75,7 @@ public static class FeatureCatalog
         new("cameraPreview", FeatureGroup.Tools, "Camera preview", "Floating camera mirror"),
         new("radialMenu", FeatureGroup.Tools, "Radial menu", "Wheel of actions around the pointer"),
         new("scratchpad", FeatureGroup.Tools, "Scratchpad", "Floating notes that save themselves", Now),
-        new("commandBar", FeatureGroup.Tools, "Command Bar", "One field to find and run everything"),
+        new("commandBar", FeatureGroup.Tools, "Command Bar", "One box to find and run everything (Ctrl+Alt+Space)", Now),
         new("wallpaper", FeatureGroup.Tools, "Wallpaper", "Pick a wallpaper quickly"),
         new("killProcess", FeatureGroup.Tools, "Kill process", "Search processes and force-kill them", Now),
         new("portManager", FeatureGroup.Tools, "Port manager", "See listening ports and stop their owners", Now),
@@ -96,13 +95,13 @@ public static class FeatureCatalog
         new("islandCompanion", FeatureGroup.Island, "Companion", "A small friend that reacts to your PC"),
 
         // System monitor
-        new("monitorCPU", FeatureGroup.Monitor, "CPU", "Usage and temperature"),
-        new("monitorGPU", FeatureGroup.Monitor, "GPU", "Usage and temperature"),
-        new("monitorMemory", FeatureGroup.Monitor, "Memory", "Usage and pressure"),
-        new("monitorNetwork", FeatureGroup.Monitor, "Network", "Speed, totals and IP"),
-        new("monitorDisk", FeatureGroup.Monitor, "Disks", "Space and activity"),
-        new("monitorPower", FeatureGroup.Monitor, "Power", "Battery, health and charging"),
-        new("connectedDevices", FeatureGroup.Monitor, "Connected devices", "Count of USB peripherals"),
+        new("monitorCPU", FeatureGroup.Monitor, "CPU", "Usage with a live graph", Now),
+        new("monitorGPU", FeatureGroup.Monitor, "GPU", "Usage and graphics memory", Now, InstalledByDefault: false),
+        new("monitorMemory", FeatureGroup.Monitor, "Memory", "Usage and pressure", Now),
+        new("monitorNetwork", FeatureGroup.Monitor, "Network", "Speed, totals and IP", Now, InstalledByDefault: false),
+        new("monitorDisk", FeatureGroup.Monitor, "Disks", "Space and activity", Now, InstalledByDefault: false),
+        new("monitorPower", FeatureGroup.Monitor, "Power", "Battery, health and charging", Now),
+        new("connectedDevices", FeatureGroup.Monitor, "Connected devices", "Count of USB peripherals", Now, InstalledByDefault: false),
 
         // Windows extras
         new("startupManager", FeatureGroup.WindowsExtras, "Startup apps", "Turn startup apps on or off"),

@@ -13,12 +13,16 @@ public partial class App : Application
 {
     private const string InstanceName = @"Local\Kitbar.SingleInstance";
     private const string ShowEventName = @"Local\Kitbar.ShowPanel";
+    private const string QuitEventName = @"Local\Kitbar.Quit";
 
     private Mutex? _instance;
     private EventWaitHandle? _showEvent;
+    private EventWaitHandle? _quitEvent;
     private MessageWindow? _messages;
     private ClipboardMonitor? _clipboard;
+    private InputHookThread? _hookThread;
     private KeyboardHook? _keyboard;
+    private MouseHook? _mouse;
     private TrayIcon? _tray;
     private FeatureHost? _host;
     private SettingsStore? _settings;
@@ -34,6 +38,8 @@ public partial class App : Application
         bool firstRun = !File.Exists(settingsPath);
         Log.Init(Path.GetDirectoryName(settingsPath)!);
 
+        if (e.Args.Contains("--quit") && !Mutex.TryOpenExisting(InstanceName, out _)) { Shutdown(); return; }
+
         if (e.Args.Contains("--diagnose")) // works alongside a running copy
         {
             Shutdown(Diagnostics.Run());
@@ -43,8 +49,9 @@ public partial class App : Application
         _instance = new Mutex(true, InstanceName, out bool first);
         if (!first)
         {
-            // Already running: ask that copy to open its settings, then leave.
-            try { EventWaitHandle.OpenExisting(ShowEventName).Set(); } catch (WaitHandleCannotBeOpenedException) { }
+            // Already running: ask that copy to open its settings (or quit), then leave.
+            var signal = e.Args.Contains("--quit") ? QuitEventName : ShowEventName;
+            try { EventWaitHandle.OpenExisting(signal).Set(); } catch (WaitHandleCannotBeOpenedException) { }
             Shutdown();
             return;
         }
@@ -63,21 +70,27 @@ public partial class App : Application
         Theme.Install(this);
         _messages = new MessageWindow();
         _clipboard = new ClipboardMonitor(_messages);
-        _keyboard = new KeyboardHook();
+        _hookThread = new InputHookThread();
+        _keyboard = new KeyboardHook(_hookThread);
+        _mouse = new MouseHook(_hookThread);
         _tray = new TrayIcon();
 
-        var ctx = new FeatureContext(_settings, new HotkeyService(_messages), _keyboard, _clipboard, _tray, Dispatcher, _settings.Directory);
+        var ctx = new FeatureContext(_settings, new HotkeyService(_messages), _keyboard, _mouse, _clipboard, _tray, Dispatcher, _settings.Directory);
         _host = new FeatureHost(ctx, ModuleRegistry.Factories);
+        ctx.Running = () => _host.Running;
         _host.Sync();
         if (firstRun) _settings.Save();
 
-        _panel = new PanelWindow(_host, () => OpenSettings());
+        _panel = new PanelWindow(_host, _settings, () => OpenSettings());
         _tray.LeftClick += () => _panel.Toggle();
         _tray.SettingsRequested += () => OpenSettings();
         _tray.QuitRequested += Quit;
 
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         ThreadPool.RegisterWaitForSingleObject(_showEvent, (_, _) => Dispatcher.BeginInvoke(() => OpenSettings()), null, -1, executeOnlyOnce: false);
+        _quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, QuitEventName);
+        ThreadPool.RegisterWaitForSingleObject(_quitEvent, (_, _) => Dispatcher.BeginInvoke(Quit), null, -1, executeOnlyOnce: true);
+        if (!_settings.IsInstalled("focusFollowsMouse")) Features.Mouse.FocusFollowsMouseModule.RestoreProfileValues();
 
         bool background = e.Args.Contains("--background");
         if (firstRun) OpenSettings("features");
@@ -85,14 +98,17 @@ public partial class App : Application
         else if (e.Args.Contains("--settings")) OpenSettings();
         else if (!background) Osd.Show($"{AppInfo.Name} is running in the tray", 2.5);
         Log.Info("Startup complete");
+        MemoryTrim.Soon(10_000);
     }
+
+    public void PanelChanged() => _panel?.MarkDirty();
 
     public void OpenSettings(string? page = null)
     {
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(_host!, _settings!);
-            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.Closed += (_, _) => { _settingsWindow = null; MemoryTrim.Soon(); };
             _settingsWindow.Show();
         }
         if (page is not null) _settingsWindow.ShowPage(page);
@@ -107,6 +123,8 @@ public partial class App : Application
         try { _settings?.Save(); } catch (Exception ex) { Log.Error("Save on quit failed", ex); }
         _tray?.Dispose();
         _keyboard?.Dispose();
+        _mouse?.Dispose();
+        _hookThread?.Dispose();
         _clipboard?.Dispose();
         _messages?.Dispose();
         Shutdown();

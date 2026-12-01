@@ -15,7 +15,7 @@ public sealed class MicMuteSettings
     public bool KeepEnforcing { get; set; } = true;
 }
 
-public sealed class MicMuteModule(FeatureContext ctx) : FeatureModule<MicMuteSettings>(ctx, "micMute")
+public sealed class MicMuteModule(FeatureContext ctx) : FeatureModule<MicMuteSettings>(ctx, "micMute"), ICommandProvider
 {
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(3) };
     private bool _muted;
@@ -69,6 +69,11 @@ public sealed class MicMuteModule(FeatureContext ctx) : FeatureModule<MicMuteSet
     {
         Ctx.Tray.SetBadge(Id, _muted, System.Drawing.Color.FromArgb(232, 17, 35), "Mic muted", priority: 10);
         NotifyUpdated();
+    }
+
+    public IEnumerable<CommandItem> Commands()
+    {
+        yield return new CommandItem(_muted ? "Unmute microphone" : "Mute microphone", Settings.Shortcut, _ => Toggle());
     }
 
     public override FrameworkElement CreateTile()

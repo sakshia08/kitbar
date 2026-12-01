@@ -26,6 +26,28 @@ public static class Diagnostics
         Check("microphones", () => $"{AudioDevices.List(DataFlow.Capture).Count} found; all muted={AudioDevices.AllMicrophonesMuted()}");
         Check("processes", () => $"{System.Diagnostics.Process.GetProcesses().Length} running");
         Check("startup registration", () => $"enabled={StartupRegistration.IsEnabled}");
+        foreach (var make in new Func<Features.Monitor.MetricSource>[]
+                 { () => new Features.Monitor.CpuSource(), () => new Features.Monitor.GpuSource(), () => new Features.Monitor.MemorySource(),
+                   () => new Features.Monitor.NetworkSource(), () => new Features.Monitor.DiskSource(), () => new Features.Monitor.PowerSource(),
+                   () => new Features.Monitor.ConnectedDevicesSource() })
+        {
+            using var source = make();
+            Check("monitor " + source.Title, () =>
+            {
+                source.Sample();
+                Thread.Sleep(1000);
+                var r = source.Sample();
+                return $"{r.Value} | {r.Detail}";
+            });
+        }
+        Check("displays", () =>
+        {
+            var (screens, handles) = Features.Display.DisplaysModule.Scan();
+            if (handles.Length > 0) Interop.Native.DestroyPhysicalMonitors((uint)handles.Length, handles);
+            return string.Join(" | ", screens.Select(s => $"{s.Name} ({(s.Physical != IntPtr.Zero ? "DDC/CI" : s.WmiInstance is not null ? "laptop panel" : "overlay only")}, {s.Level}%)"));
+        });
+        Check("open windows", () => $"{Features.CommandBar.WindowList.Read().Count} switchable windows");
+        Check("calculator", () => Kitbar.Core.Commands.Calculator.TryEvaluate("2+3*4", out var v) ? $"2+3*4 = {v}" : throw new InvalidOperationException("calc failed"));
         Log.Info($"[diagnose] finished with {failures} failure(s)");
         return failures;
     }

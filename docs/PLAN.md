@@ -36,7 +36,7 @@ Source studied: https://github.com/vorssaint/vorssaint-utils (Swift, ~476k lines
 | Scroll sideways w/ key | Hold a key → vertical wheel scrolls horizontally | Port (Shift works in some apps only) |
 | Focus follows mouse | Focus window under pointer after a delay | Port (wraps hidden X-Mouse setting + delay) |
 | Smooth scrolling | Animated, glide-y wheel scrolling | Port |
-| Linear scrolling | Every notch scrolls the same distance | Port |
+| Linear scrolling | Every notch scrolls the same distance | Skip: Windows never accelerates the wheel, it is already linear |
 | Disable mouse acceleration | Turn off pointer acceleration, restore on quit | Rework: one quick toggle for "Enhance pointer precision" |
 | Side buttons | Back/Forward buttons work in apps | Skip: native on Windows |
 | Mouse button shortcuts | Extra buttons / side wheel → key combos | Port |
@@ -160,7 +160,7 @@ Source studied: https://github.com/vorssaint/vorssaint-utils (Swift, ~476k lines
 
 ## Build phases
 
-Status (2026-12-01): **Phase 0 done. Phase 1 done** except Device priority (moved to phase 2 with the Volume mixer).
+Status (2026-12-01): **Phases 0, 1 and 2 done.** Phase 2 note: CPU/GPU temperatures need admin + a sensor driver, deferred.
 
 0. **Foundation** — tray icon + flyout panel, Features hub (install/uninstall modules), JSON settings (portable/export), global hotkeys, shared keyboard/mouse hook, start at login, logging, single instance.
 1. **Quick wins** — Keep awake, Clean URL, Paste plain text, Clipboard history, Text snippets, Mic mute, Output switcher, Quit protection, Kill process, Port manager, Quick toggles, Scratchpad.

@@ -23,7 +23,7 @@ public sealed class ScratchNote
 }
 
 /// <summary>Floating notes in tabs that save themselves.</summary>
-public sealed class ScratchpadModule(FeatureContext ctx) : FeatureModule<ScratchpadSettings>(ctx, "scratchpad")
+public sealed class ScratchpadModule(FeatureContext ctx) : FeatureModule<ScratchpadSettings>(ctx, "scratchpad"), ICommandProvider
 {
     private readonly DispatcherTimer _save = new() { Interval = TimeSpan.FromMilliseconds(800) };
     private List<ScratchNote> _notes = [];
@@ -149,6 +149,11 @@ public sealed class ScratchpadModule(FeatureContext ctx) : FeatureModule<Scratch
     }
 
     private void Changed() { _save.Stop(); _save.Start(); }
+
+    public IEnumerable<CommandItem> Commands()
+    {
+        yield return new CommandItem("Open scratchpad", Settings.Shortcut, _ => Open());
+    }
 
     public override FrameworkElement CreateTile() => Ui.Stack(
         Ui.Wrap(Ui.Button("Open scratchpad", Open, accent: true)),

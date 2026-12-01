@@ -13,10 +13,24 @@ public sealed record FeatureContext(
     SettingsStore Settings,
     HotkeyService Hotkeys,
     KeyboardHook Keyboard,
+    MouseHook Mouse,
     ClipboardMonitor Clipboard,
     TrayIcon Tray,
     Dispatcher Dispatcher,
-    string DataDir);
+    string DataDir)
+{
+    /// <summary>The features running right now (set once the host exists).</summary>
+    public Func<IReadOnlyList<IFeatureModule>> Running { get; set; } = () => [];
+}
+
+/// <param name="Run">Receives the window that was active before the Command Bar opened.</param>
+public sealed record CommandItem(string Title, string Subtitle, Action<IntPtr> Run, string Kind = "Action", int Boost = 0);
+
+/// <summary>Features that offer actions to the Command Bar.</summary>
+public interface ICommandProvider
+{
+    IEnumerable<CommandItem> Commands();
+}
 
 public interface IFeatureModule
 {

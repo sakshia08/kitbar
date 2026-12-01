@@ -31,6 +31,9 @@ public sealed class TrayIcon : IDisposable
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) LeftClick?.Invoke(); };
     }
 
+    /// <summary>A Windows notification from the tray icon.</summary>
+    public void Notify(string title, string text) => _icon.ShowBalloonTip(5000, title, text, Forms.ToolTipIcon.Info);
+
     /// <summary>Shows a dot on the icon while set. The highest priority badge wins.</summary>
     public void SetBadge(string key, bool on, Color color, string text, int priority = 0)
     {

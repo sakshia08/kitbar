@@ -3,10 +3,14 @@
 # Usage: tools/smoke.sh [app args...]
 set -euo pipefail
 S=/mnt/c/Users/Sakshi/dev/kitbar-smoke
+B="${KITBAR_WIN_DIR:-/mnt/c/Users/Sakshi/dev/kitbar}"
+# Ask a running copy to quit cleanly (restores system settings it changed), then force if needed.
+(cd "$S" 2>/dev/null && ./Kitbar.exe --quit >/dev/null 2>&1) || true
+sleep 2
 taskkill.exe /IM Kitbar.exe /F >/dev/null 2>&1 || true
 sleep 1
 mkdir -p "$S"
-cp -r /mnt/c/Users/Sakshi/dev/kitbar/src/Kitbar.App/bin/Debug/net10.0-windows10.0.19041.0/* "$S/"
+cp -r "$B"/src/Kitbar.App/bin/Debug/net10.0-windows10.0.19041.0/* "$S/"
 touch "$S/portable.txt"
 cd "$S" && (./Kitbar.exe "$@" >/dev/null 2>&1 &)
 sleep 6
