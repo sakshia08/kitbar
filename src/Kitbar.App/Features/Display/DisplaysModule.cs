@@ -246,8 +246,8 @@ public sealed class DisplaysModule(FeatureContext ctx) : FeatureModule<DisplaysS
 
     public IEnumerable<CommandItem> Commands() =>
     [
-        new("Brighter displays", Settings.BrighterShortcut, _ => StepAll(+1)),
-        new("Dimmer displays", Settings.DimmerShortcut, _ => StepAll(-1)),
+        new("Brighter displays", Settings.BrighterShortcut, _ => StepAll(+1), Id: "displays.brighter"),
+        new("Dimmer displays", Settings.DimmerShortcut, _ => StepAll(-1), Id: "displays.dimmer"),
     ];
 
     public override FrameworkElement CreateTile()

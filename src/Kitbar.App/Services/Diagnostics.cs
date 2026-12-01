@@ -48,6 +48,22 @@ public static class Diagnostics
         });
         Check("open windows", () => $"{Features.CommandBar.WindowList.Read().Count} switchable windows");
         Check("calculator", () => Kitbar.Core.Commands.Calculator.TryEvaluate("2+3*4", out var v) ? $"2+3*4 = {v}" : throw new InvalidOperationException("calc failed"));
+        Check("screen capture", () =>
+        {
+            var img = Features.Capture.ScreenCapture.Capture(0, 0, 64, 48); // size check only; pixels are not kept
+            return $"{img.PixelWidth}x{img.PixelHeight} captured";
+        });
+        Check("text recognition (OCR)", () =>
+        {
+            var image = Features.Capture.DemoImage.Text("Hello Kitbar 2026");
+            var outcome = Task.Run(() => Features.Capture.TextRecognizer.RecognizeAsync(image)).GetAwaiter().GetResult();
+            return outcome.Text is { } t ? $"read \"{t}\"" : throw new InvalidOperationException(outcome.Problem);
+        });
+        Check("QR codes", () =>
+        {
+            var text = Features.Capture.TextRecognizer.DecodeBarcode(Features.Capture.DemoImage.Qr("https://example.com/kitbar"));
+            return text == "https://example.com/kitbar" ? "round-trip OK" : throw new InvalidOperationException($"decoded '{text}'");
+        });
         Log.Info($"[diagnose] finished with {failures} failure(s)");
         return failures;
     }

@@ -19,6 +19,7 @@ public sealed class PanelSettings
     [
         "mixer", "soundOutputSwitcher", "micMute", "displays", "keepAwake", "monitorCPU", "monitorMemory", "monitorGPU",
         "monitorNetwork", "monitorDisk", "monitorPower", "connectedDevices", "quickToggles", "commandBar", "clipboardHistory",
+        "screenshot", "screenOCR", "colorPicker", "screenRecorder", "cameraPreview", "quickPanel", "radialMenu", "shelf", "mediaTools",
         "scratchpad", "textSnippets", "audioPriority", "killProcess", "portManager",
     ];
 

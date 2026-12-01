@@ -26,6 +26,15 @@ Inspired by the macOS app [Vorssaint](https://github.com/vorssaint/vorssaint-uti
 | System monitor: CPU, GPU, memory, network, disks, battery, USB devices; tray numbers; alerts | panel |
 | Mouse: sideways scroll, smooth scrolling, button/tilt shortcuts, focus follows mouse | off by default |
 | Mouse acceleration toggle | Quick toggles |
+| Screenshot: area / window / display, annotate (arrow, box, highlight, pen, text, pixelate, crop), copy, save, pin | Ctrl+Alt+Win+S |
+| Copy text from screen (offline OCR) and QR codes | Ctrl+Alt+Win+T |
+| Color picker with magnifier (HEX, RGB, HSL, WPF, float) | Ctrl+Alt+Win+P |
+| Screen recording with system audio / mic, trim, export MP4 or GIF (needs FFmpeg; one-click install) | Ctrl+Alt+Win+R |
+| Camera preview (floating mirror) | Ctrl+Alt+Win+V |
+| Quick panel (floating palette of favorite tools) | Ctrl+Alt+Win+Q |
+| Radial menu (wheel of actions; optional mouse-button hold) | Ctrl+Alt+Win+Space |
+| Shelf (park files/text/links; shake while dragging) | Ctrl+Alt+Win+F |
+| Media tools: compress video, video → GIF, convert/resize/watermark images, extract text | panel |
 
 Every shortcut can be changed in Settings. The roadmap is in [docs/PLAN.md](docs/PLAN.md).
 
@@ -38,7 +47,7 @@ tools/smoke.sh       # run the Debug build in portable mode (settings stay in ki
 ```
 On Windows directly: `dotnet build Kitbar.slnx`, then run `src\Kitbar.App\bin\Debug\net10.0-windows10.0.19041.0\Kitbar.exe`.
 
-App flags: `--background` (no startup notice), `--panel`, `--settings`, `--diagnose` (checks system APIs, writes to the log).
+App flags: `--background` (no startup notice), `--panel`, `--settings`, `--quit` (clean exit), `--diagnose` (checks system APIs, writes to the log), `--demo-editor` (dev aid).
 
 Note: with a non-US keyboard layout, Ctrl+Alt+letter shortcuts can clash with AltGr characters (e.g. AltGr+C = ć). Change them in Settings.
 

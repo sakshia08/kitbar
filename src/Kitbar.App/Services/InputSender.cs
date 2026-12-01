@@ -83,6 +83,19 @@ public static class InputSender
         Send([input]);
     }
 
+    /// <summary>Re-sends a click of the middle (0) or X1/X2 (1, 2) button, e.g. after a press-and-hold check.</summary>
+    public static void MouseClick(int button)
+    {
+        uint down = button == 0 ? 0x20u : 0x80u, up = button == 0 ? 0x40u : 0x100u;
+        uint data = button switch { 1 => 1u, 2 => 2u, _ => 0u };
+        Native.INPUT Make(uint flags) => new()
+        {
+            type = Native.INPUT_MOUSE,
+            U = new Native.InputUnion { mi = new Native.MOUSEINPUT { dwFlags = flags, mouseData = data, dwExtraInfo = Signature } },
+        };
+        Send([Make(down), Make(up)]);
+    }
+
     public static void Backspaces(int count)
     {
         var inputs = new List<Native.INPUT>();

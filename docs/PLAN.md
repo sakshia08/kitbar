@@ -160,7 +160,7 @@ Source studied: https://github.com/vorssaint/vorssaint-utils (Swift, ~476k lines
 
 ## Build phases
 
-Status (2026-12-01): **Phases 0, 1 and 2 done.** Phase 2 note: CPU/GPU temperatures need admin + a sensor driver, deferred.
+Status (2026-12-01): **Phases 0–3 done.** Phase 3 note: screen recording and video tools use FFmpeg, installed on request via winget. Phase 2 note: CPU/GPU temperatures need admin + a sensor driver, deferred.
 
 0. **Foundation** — tray icon + flyout panel, Features hub (install/uninstall modules), JSON settings (portable/export), global hotkeys, shared keyboard/mouse hook, start at login, logging, single instance.
 1. **Quick wins** — Keep awake, Clean URL, Paste plain text, Clipboard history, Text snippets, Mic mute, Output switcher, Quit protection, Kill process, Port manager, Quick toggles, Scratchpad.

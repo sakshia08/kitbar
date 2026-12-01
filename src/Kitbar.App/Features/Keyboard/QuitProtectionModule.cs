@@ -7,7 +7,7 @@ using Kitbar.App.Interop;
 using Kitbar.App.Services;
 using Kitbar.App.UI;
 
-namespace Kitbar.App.Features.Keyboard;
+namespace Kitbar.App.Features.KeyboardTools;
 
 public sealed class QuitProtectionSettings
 {

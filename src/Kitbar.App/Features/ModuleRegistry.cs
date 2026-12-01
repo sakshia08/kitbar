@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+using Kitbar.App.Features.Camera;
+using Kitbar.App.Features.Capture;
 using Kitbar.App.Features.Clipboard;
+using Kitbar.App.Features.Launcher;
 using Kitbar.App.Features.CommandBar;
 using Kitbar.App.Features.Display;
 using Kitbar.App.Features.Energy;
-using Kitbar.App.Features.Keyboard;
+using Kitbar.App.Features.KeyboardTools;
 using Kitbar.App.Features.Monitor;
 using Kitbar.App.Features.Mouse;
 using Kitbar.App.Features.Windows;
@@ -20,6 +23,15 @@ public static class ModuleRegistry
         new Dictionary<string, Func<FeatureContext, IFeatureModule>>
         {
             ["commandBar"] = c => new CommandBarModule(c),
+            ["radialMenu"] = c => new RadialMenuModule(c),
+            ["quickPanel"] = c => new QuickPanelModule(c),
+            ["shelf"] = c => new ShelfModule(c),
+            ["screenshot"] = c => new ScreenshotModule(c),
+            ["screenOCR"] = c => new ScreenTextModule(c),
+            ["colorPicker"] = c => new ColorPickerModule(c),
+            ["cameraPreview"] = c => new CameraPreviewModule(c),
+            ["screenRecorder"] = c => new Kitbar.App.Features.Recorder.ScreenRecorderModule(c),
+            ["mediaTools"] = c => new Kitbar.App.Features.MediaTools.MediaToolsModule(c),
             ["windowLayout"] = c => new WindowLayoutModule(c),
             ["scrollHorizontal"] = c => new ScrollHorizontalModule(c), // before smooth scrolling: first handler wins
             ["smoothScroll"] = c => new SmoothScrollModule(c),

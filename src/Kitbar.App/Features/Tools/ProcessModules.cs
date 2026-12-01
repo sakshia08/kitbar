@@ -19,7 +19,7 @@ public sealed class KillProcessModule(FeatureContext ctx) : FeatureModule<KillPr
 
     public IEnumerable<CommandItem> Commands()
     {
-        yield return new CommandItem("Kill process…", "Find a running app and end it", _ => ProcessWindow.Open(ports: false));
+        yield return new CommandItem("Kill process…", "Find a running app and end it", _ => ProcessWindow.Open(ports: false), Id: "killProcess.open");
     }
 
     public override FrameworkElement CreateTile()
@@ -46,7 +46,7 @@ public sealed class PortManagerModule(FeatureContext ctx) : FeatureModule<PortMa
 
     public IEnumerable<CommandItem> Commands()
     {
-        yield return new CommandItem("Ports in use…", "See which app listens on which port", _ => ProcessWindow.Open(ports: true, ""));
+        yield return new CommandItem("Ports in use…", "See which app listens on which port", _ => ProcessWindow.Open(ports: true, ""), Id: "portManager.open");
     }
 
     public override FrameworkElement CreateTile()

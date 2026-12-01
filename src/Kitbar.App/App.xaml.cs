@@ -14,10 +14,12 @@ public partial class App : Application
     private const string InstanceName = @"Local\Kitbar.SingleInstance";
     private const string ShowEventName = @"Local\Kitbar.ShowPanel";
     private const string QuitEventName = @"Local\Kitbar.Quit";
+    private const string PanelEventName = @"Local\Kitbar.OpenPanel";
 
     private Mutex? _instance;
     private EventWaitHandle? _showEvent;
     private EventWaitHandle? _quitEvent;
+    private EventWaitHandle? _panelEvent;
     private MessageWindow? _messages;
     private ClipboardMonitor? _clipboard;
     private InputHookThread? _hookThread;
@@ -50,7 +52,7 @@ public partial class App : Application
         if (!first)
         {
             // Already running: ask that copy to open its settings (or quit), then leave.
-            var signal = e.Args.Contains("--quit") ? QuitEventName : ShowEventName;
+            var signal = e.Args.Contains("--quit") ? QuitEventName : e.Args.Contains("--panel") ? PanelEventName : ShowEventName;
             try { EventWaitHandle.OpenExisting(signal).Set(); } catch (WaitHandleCannotBeOpenedException) { }
             Shutdown();
             return;
@@ -88,6 +90,8 @@ public partial class App : Application
 
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         ThreadPool.RegisterWaitForSingleObject(_showEvent, (_, _) => Dispatcher.BeginInvoke(() => OpenSettings()), null, -1, executeOnlyOnce: false);
+        _panelEvent = new EventWaitHandle(false, EventResetMode.AutoReset, PanelEventName);
+        ThreadPool.RegisterWaitForSingleObject(_panelEvent, (_, _) => Dispatcher.BeginInvoke(() => { if (!_panel!.IsVisible) _panel.Toggle(); }), null, -1, executeOnlyOnce: false);
         _quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, QuitEventName);
         ThreadPool.RegisterWaitForSingleObject(_quitEvent, (_, _) => Dispatcher.BeginInvoke(Quit), null, -1, executeOnlyOnce: true);
         if (!_settings.IsInstalled("focusFollowsMouse")) Features.Mouse.FocusFollowsMouseModule.RestoreProfileValues();
@@ -95,6 +99,8 @@ public partial class App : Application
         bool background = e.Args.Contains("--background");
         if (firstRun) OpenSettings("features");
         else if (e.Args.Contains("--panel")) _panel.Toggle();
+        else if (e.Args.Contains("--demo-editor")) // dev aid: the screenshot editor with a synthetic picture
+            _host.Running.OfType<Features.Capture.ScreenshotModule>().FirstOrDefault()?.Edit(Features.Capture.DemoImage.Text("Annotate me: arrows, boxes, text"));
         else if (e.Args.Contains("--settings")) OpenSettings();
         else if (!background) Osd.Show($"{AppInfo.Name} is running in the tray", 2.5);
         Log.Info("Startup complete");

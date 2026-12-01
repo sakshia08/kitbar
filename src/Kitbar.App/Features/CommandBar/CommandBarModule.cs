@@ -20,7 +20,7 @@ public sealed class CommandBarSettings
 }
 
 /// <summary>One box that finds and runs everything: apps, windows, feature actions, clipboard, snippets, math, units, emoji, web.</summary>
-public sealed class CommandBarModule(FeatureContext ctx) : FeatureModule<CommandBarSettings>(ctx, "commandBar")
+public sealed class CommandBarModule(FeatureContext ctx) : FeatureModule<CommandBarSettings>(ctx, "commandBar"), ICommandProvider
 {
     private static readonly Dictionary<string, string> Engines = new()
     {
@@ -29,7 +29,7 @@ public sealed class CommandBarModule(FeatureContext ctx) : FeatureModule<Command
         ["DuckDuckGo"] = "https://duckduckgo.com/?q=",
     };
 
-    private readonly AppIndex _apps = new();
+    private readonly AppIndex _apps = AppIndex.Shared;
     private CommandBarWindow? _window;
 
     protected override void OnStart()
@@ -39,6 +39,8 @@ public sealed class CommandBarModule(FeatureContext ctx) : FeatureModule<Command
     }
 
     protected override void OnStop() { _window?.Close(); _window = null; }
+
+    public IEnumerable<CommandItem> Commands() => [new("Open Command Bar", Settings.Shortcut, _ => Open(), Id: "commandBar.open")];
 
     private void Open()
     {

@@ -8,7 +8,7 @@ using Kitbar.App.UI;
 using Kitbar.Core.Text;
 using WpfClipboard = System.Windows.Clipboard;
 
-namespace Kitbar.App.Features.Keyboard;
+namespace Kitbar.App.Features.KeyboardTools;
 
 public sealed class TextSnippetsSettings
 {

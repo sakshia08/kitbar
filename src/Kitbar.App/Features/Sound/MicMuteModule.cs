@@ -73,7 +73,7 @@ public sealed class MicMuteModule(FeatureContext ctx) : FeatureModule<MicMuteSet
 
     public IEnumerable<CommandItem> Commands()
     {
-        yield return new CommandItem(_muted ? "Unmute microphone" : "Mute microphone", Settings.Shortcut, _ => Toggle());
+        yield return new CommandItem(_muted ? "Unmute microphone" : "Mute microphone", Settings.Shortcut, _ => Toggle(), Id: "micMute.toggle");
     }
 
     public override FrameworkElement CreateTile()

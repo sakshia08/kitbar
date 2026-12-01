@@ -14,6 +14,9 @@ public sealed record AppEntry(string Name, string ParsingPath);
 /// </summary>
 internal sealed class AppIndex
 {
+    /// <summary>One index for the whole app (Command Bar, radial menu, quick panel).</summary>
+    public static AppIndex Shared { get; } = new();
+
     private List<AppEntry> _apps = [];
     private DateTime _loadedAt = DateTime.MinValue;
     private int _loading;

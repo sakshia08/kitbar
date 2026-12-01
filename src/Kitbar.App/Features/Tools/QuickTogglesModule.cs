@@ -18,14 +18,14 @@ public sealed class QuickTogglesModule(FeatureContext ctx) : FeatureModule<Quick
 
     public IEnumerable<CommandItem> Commands() =>
     [
-        new("Toggle dark mode", "Quick toggles", _ => Run(ToggleDarkMode)),
-        new("Show or hide desktop icons", "Quick toggles", _ => Run(ToggleDesktopIcons)),
-        new("Empty Recycle Bin", "Quick toggles", _ => Run(EmptyRecycleBin)),
-        new("Turn screen off", "Quick toggles", _ => Native.PostMessageW(Native.HWND_BROADCAST, Native.WM_SYSCOMMAND, new IntPtr(Native.SC_MONITORPOWER), new IntPtr(2))),
-        new("Lock PC", "Quick toggles", _ => Native.LockWorkStation()),
-        new("Sleep", "Quick toggles", _ => System.Windows.Forms.Application.SetSuspendState(System.Windows.Forms.PowerState.Suspend, false, false)),
-        new("Restart Explorer", "Quick toggles", t => Run(() => _ = RestartExplorerAsync())),
-        new("Toggle pointer precision (mouse acceleration)", "Quick toggles", _ => Run(TogglePointerPrecision)),
+        new("Toggle dark mode", "Quick toggles", _ => Run(ToggleDarkMode), Id: "quickToggles.dark"),
+        new("Show or hide desktop icons", "Quick toggles", _ => Run(ToggleDesktopIcons), Id: "quickToggles.icons"),
+        new("Empty Recycle Bin", "Quick toggles", _ => Run(EmptyRecycleBin), Id: "quickToggles.recycle"),
+        new("Turn screen off", "Quick toggles", _ => Native.PostMessageW(Native.HWND_BROADCAST, Native.WM_SYSCOMMAND, new IntPtr(Native.SC_MONITORPOWER), new IntPtr(2)), Id: "quickToggles.screenOff"),
+        new("Lock PC", "Quick toggles", _ => Native.LockWorkStation(), Id: "quickToggles.lock"),
+        new("Sleep", "Quick toggles", _ => System.Windows.Forms.Application.SetSuspendState(System.Windows.Forms.PowerState.Suspend, false, false), Id: "quickToggles.sleep"),
+        new("Restart Explorer", "Quick toggles", t => Run(() => _ = RestartExplorerAsync()), Id: "quickToggles.explorer"),
+        new("Toggle pointer precision (mouse acceleration)", "Quick toggles", _ => Run(TogglePointerPrecision), Id: "quickToggles.acceleration"),
     ];
 
     public override FrameworkElement CreateTile() => Ui.Wrap(

@@ -24,7 +24,8 @@ public sealed record FeatureContext(
 }
 
 /// <param name="Run">Receives the window that was active before the Command Bar opened.</param>
-public sealed record CommandItem(string Title, string Subtitle, Action<IntPtr> Run, string Kind = "Action", int Boost = 0);
+/// <param name="Id">Stable id ("micMute.toggle") so the radial menu and quick panel can keep a reference to it.</param>
+public sealed record CommandItem(string Title, string Subtitle, Action<IntPtr> Run, string Kind = "Action", int Boost = 0, string? Id = null);
 
 /// <summary>Features that offer actions to the Command Bar.</summary>
 public interface ICommandProvider

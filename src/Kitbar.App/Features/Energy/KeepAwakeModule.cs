@@ -65,8 +65,8 @@ public sealed class KeepAwakeModule(FeatureContext ctx) : FeatureModule<KeepAwak
     public IEnumerable<CommandItem> Commands()
     {
         yield return _active
-            ? new CommandItem("Keep awake: turn off", Status(), _ => SetActive(false, 0))
-            : new CommandItem("Keep awake: turn on", DurationLabel(Settings.LastMinutes), _ => SetActive(true, Settings.LastMinutes));
+            ? new CommandItem("Keep awake: turn off", Status(), _ => SetActive(false, 0), Id: "keepAwake.toggle")
+            : new CommandItem("Keep awake: turn on", DurationLabel(Settings.LastMinutes), _ => SetActive(true, Settings.LastMinutes), Id: "keepAwake.toggle");
     }
 
     public override FrameworkElement CreateTile()

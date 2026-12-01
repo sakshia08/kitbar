@@ -157,9 +157,10 @@ public sealed class ClipboardHistoryModule(FeatureContext ctx) : FeatureModule<C
     }
 
     public IEnumerable<CommandItem> Commands() =>
+        new[] { new CommandItem("Open clipboard history", Settings.Shortcut, _ => ShowPicker(), Id: "clipboardHistory.open") }.Concat(
         _model.Items.Take(50).Select(e => new CommandItem(
             e.Kind switch { ClipKind.Image => "Image: " + Path.GetFileName(e.Text), ClipKind.Files => "Files: " + string.Join(", ", e.Text.Split('\n').Select(Path.GetFileName)), _ => OneLine(e.Text) },
-            "Paste from clipboard history", target => _ = UseAsync(e, target, paste: true), "Clipboard", -5));
+            "Paste from clipboard history", target => _ = UseAsync(e, target, paste: true), "Clipboard", -5)));
 
     private static string OneLine(string text)
     {

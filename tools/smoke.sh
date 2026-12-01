@@ -6,7 +6,7 @@ S=/mnt/c/Users/Sakshi/dev/kitbar-smoke
 B="${KITBAR_WIN_DIR:-/mnt/c/Users/Sakshi/dev/kitbar}"
 # Ask a running copy to quit cleanly (restores system settings it changed), then force if needed.
 (cd "$S" 2>/dev/null && ./Kitbar.exe --quit >/dev/null 2>&1) || true
-sleep 2
+for _ in 1 2 3 4 5 6 7 8 9 10; do tasklist.exe /FI "IMAGENAME eq Kitbar.exe" 2>/dev/null | grep -q Kitbar.exe || break; sleep 0.5; done
 taskkill.exe /IM Kitbar.exe /F >/dev/null 2>&1 || true
 sleep 1
 mkdir -p "$S"

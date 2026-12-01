@@ -152,7 +152,7 @@ public sealed class ScratchpadModule(FeatureContext ctx) : FeatureModule<Scratch
 
     public IEnumerable<CommandItem> Commands()
     {
-        yield return new CommandItem("Open scratchpad", Settings.Shortcut, _ => Open());
+        yield return new CommandItem("Open scratchpad", Settings.Shortcut, _ => Open(), Id: "scratchpad.open");
     }
 
     public override FrameworkElement CreateTile() => Ui.Stack(
