@@ -21,6 +21,7 @@ public sealed class PanelSettings
         "monitorNetwork", "monitorDisk", "monitorPower", "connectedDevices", "quickToggles", "commandBar", "clipboardHistory",
         "screenshot", "screenOCR", "colorPicker", "screenRecorder", "cameraPreview", "quickPanel", "radialMenu", "shelf", "mediaTools",
         "scratchpad", "textSnippets", "audioPriority", "killProcess", "portManager",
+        "winget", "uninstaller", "cleaner", "startupManager", "quitApps", "cleaningMode", "wallpaper",
     ];
 
     public IEnumerable<string> Sort(IEnumerable<string> ids)

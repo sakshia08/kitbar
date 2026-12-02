@@ -64,6 +64,11 @@ public static class Diagnostics
             var text = Features.Capture.TextRecognizer.DecodeBarcode(Features.Capture.DemoImage.Qr("https://example.com/kitbar"));
             return text == "https://example.com/kitbar" ? "round-trip OK" : throw new InvalidOperationException($"decoded '{text}'");
         });
+        Check("startup apps", () =>
+        {
+            var entries = Features.Apps.StartupManagerModule.Read();
+            return $"{entries.Count} entries, {entries.Count(e => e.Enabled)} on, {entries.Count(e => e.Missing)} with missing files";
+        });
         Check("default shortcuts are unique", () =>
         {
             var all = new List<(string Owner, string Combo)>();

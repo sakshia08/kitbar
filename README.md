@@ -36,6 +36,9 @@ Inspired by the macOS app [Vorssaint](https://github.com/vorssaint/vorssaint-uti
 | Shelf (park files/text/links; shake while dragging) | Ctrl+Alt+Win+F |
 | Media tools: compress video, video → GIF, convert/resize/watermark images, extract text | panel |
 | **Dynamic Island**: pill at the top of the screen with now playing (cover, seek, controls) that opens into tabs | Ctrl+Alt+Win+O |
+| App manager (winget): updates with notifications, search & install, uninstall | panel / Command Bar |
+| Uninstaller with leftover review (Recycle Bin, registry backups) and Cleaner (temp, caches, crash dumps; optional schedule) | panel |
+| Startup apps (on/off like Task Manager), Quit apps, Cleaning mode, Wallpaper picker | panel |
 | Island extensions: timer/stopwatch/focus, calendar (iCal links), downloads, Bluetooth battery alerts, AI agents (Claude Code / Codex usage), watch an area of any window, lyrics (opt-in lrclib.net), gestures, music bars, companion | Features page |
 
 Every shortcut can be changed in Settings. The roadmap is in [docs/PLAN.md](docs/PLAN.md).
